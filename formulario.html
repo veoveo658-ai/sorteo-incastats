@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sorteo - IncaStats Store</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --color-fondo: #2C2C34; --color-rojo: #E54B4B; --color-verde: #45B69C;
+            --color-crema: #F5EFE6; --color-naranja: #F08A5D;
+        }
+        body { 
+            font-family: 'Poppins', sans-serif; display: flex; justify-content: center; 
+            align-items: center; min-height: 100vh; margin: 0; padding: 20px 0; background-color: var(--color-fondo); 
+        }
+        .container { 
+            background: rgba(255, 255, 255, 0.05); padding: 30px 40px; border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3); text-align: center; width: 90%;
+            max-width: 400px; border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        h1 { 
+            color: var(--color-crema); font-size: 2em; margin-bottom: 5px; text-transform: uppercase;
+        }
+        .subtitle {
+            color: var(--color-verde); font-size: 1.1em; font-weight: bold;
+            margin-top: 0; margin-bottom: 25px;
+        }
+        input, select { 
+            width: 100%; padding: 12px; margin-bottom: 15px; border: 2px solid var(--color-verde); 
+            border-radius: 10px; font-size: 1em; background-color: #3a3a44;
+            color: var(--color-crema); box-sizing: border-box; font-family: 'Poppins', sans-serif;
+        }
+        .phone-group {
+            display: flex;
+            gap: 10px;
+        }
+        .phone-group select {
+            width: 120px; /* Ancho para el código de país */
+        }
+        input::placeholder { color: #aaa; }
+        button { 
+            background-color: var(--color-rojo); color: white; padding: 12px 30px; 
+            border: none; border-radius: 10px; font-size: 1.1em; font-weight: bold;
+            cursor: pointer; transition: all 0.3s ease; width: 100%; margin-top: 10px;
+            text-transform: uppercase;
+        }
+        button:hover:not(:disabled) { background-color: #c43a3a; transform: scale(1.02); }
+        button:disabled { background-color: #555; cursor: not-allowed; }
+        #mensaje { 
+            margin-top: 15px; font-weight: bold; color: var(--color-crema);
+            font-size: 1em; min-height: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Primer Sorteo</h1>
+        <p class="subtitle">INCASTATS STORE</p>
+        
+        <form id="sorteoForm">
+            <input type="text" id="nombre" name="nombre" placeholder="Nombre y Apellido" required>
+            
+            <div class="phone-group">
+                <select id="country_code" name="country_code" required>
+                    <option value="+51" data-length="9" data-pattern="[0-9]{9}" data-placeholder="987654321">🇵🇪 +51</option>
+                    <option value="+52" data-length="10" data-pattern="[0-9]{10}" data-placeholder="5512345678">🇲🇽 +52</option>
+                    <option value="+54" data-length="10" data-pattern="[0-9]{10}" data-placeholder="1123456789">🇦🇷 +54</option>
+                    <option value="+55" data-length="11" data-pattern="[0-9]{11}" data-placeholder="11987654321">🇧🇷 +55</option>
+                    <option value="+56" data-length="9" data-pattern="[0-9]{9}" data-placeholder="987654321">🇨🇱 +56</option>
+                    <option value="+57" data-length="10" data-pattern="[0-9]{10}" data-placeholder="3123456789">🇨🇴 +57</option>
+                    <option value="+58" data-length="10" data-pattern="[0-9]{10}" data-placeholder="4123456789">🇻🇪 +58</option>
+                    <option value="+591" data-length="8" data-pattern="[0-9]{8}" data-placeholder="71234567">🇧🇴 +591</option>
+                    <option value="+593" data-length="9" data-pattern="[0-9]{9}" data-placeholder="987654321">🇪🇨 +593</option>
+                    <option value="+595" data-length="9" data-pattern="[0-9]{9}" data-placeholder="981234567">🇵🇾 +595</option>
+                    <option value="+598" data-length="8" data-pattern="[0-9]{8}" data-placeholder="98765432">🇺🇾 +598</option>
+                </select>
+                <input type="tel" id="celular" name="celular" required>
+            </div>
+            
+            <input type="hidden" id="celular_internacional" name="celular_internacional">
+            <button type="submit" id="submitButton">¡Inscribirme ahora!</button>
+        </form>
+        <p id="mensaje"></p>
+    </div>
+
+    <script>
+        const form = document.getElementById('sorteoForm');
+        const mensajeDiv = document.getElementById('mensaje');
+        const submitButton = document.getElementById('submitButton');
+        const countryCodeSelect = document.getElementById('country_code');
+        const celularInput = document.getElementById('celular');
+        const celularInternacionalInput = document.getElementById('celular_internacional');
+
+        function updateCelularInput() {
+            const selectedOption = countryCodeSelect.options[countryCodeSelect.selectedIndex];
+            const pattern = selectedOption.getAttribute('data-pattern');
+            const placeholder = selectedOption.getAttribute('data-placeholder');
+            const maxLength = selectedOption.getAttribute('data-length'); // <-- OBTENEMOS LA LONGITUD
+            
+            celularInput.pattern = pattern;
+            celularInput.placeholder = placeholder;
+            celularInput.maxLength = maxLength; // <-- ASIGNAMOS LA LONGITUD MÁXIMA
+            celularInput.title = `Debe contener ${maxLength} dígitos.`;
+            celularInput.value = ''; // Limpia el campo al cambiar de país para evitar errores
+        }
+
+        countryCodeSelect.addEventListener('change', updateCelularInput);
+        updateCelularInput();
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault(); 
+            
+            celularInternacionalInput.value = countryCodeSelect.value + celularInput.value;
+
+            submitButton.disabled = true;
+            mensajeDiv.textContent = 'Verificando datos...';
+            mensajeDiv.style.color = 'var(--color-naranja)';
+
+            const scriptURL = 'https://script.google.com/macros/s/AKfycbxfZnk42tGmr0gxtXJKYxJaoajyQdrJ-RCG4v2OKBBJANv7lWVdrsZfp6TkJOCBAt58/exec';
+            const formData = new FormData(form);
+            
+            fetch(scriptURL, { method: 'POST', body: formData })
+                .then(response => response.json())
+                .then(data => {
+                    if(data.status === 'success'){
+                        mensajeDiv.textContent = '¡Gracias por registrarte, ' + data.nombre + '! Buena suerte.';
+                        mensajeDiv.style.color = 'var(--color-verde)';
+                        form.reset(); 
+                        updateCelularInput();
+                    } else if (data.status === 'duplicate') {
+                        mensajeDiv.textContent = '⚠️ Esta IP ya fue registrada. Solo se permite un registro.';
+                        mensajeDiv.style.color = 'var(--color-naranja)';
+                    } else {
+                        throw new Error(data.message || 'Hubo un problema con el registro.');
+                    }
+                })
+                .catch(error => {
+                    mensajeDiv.textContent = 'Error: No se pudo completar el registro.';
+                    mensajeDiv.style.color = 'var(--color-rojo)';
+                })
+                .finally(() => {
+                    if (mensajeDiv.style.color !== 'var(--color-verde)') {
+                        submitButton.disabled = false;
+                    }
+                });
+        });
+    </script>
+</body>
+</html>
